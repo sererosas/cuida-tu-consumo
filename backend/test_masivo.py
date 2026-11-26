@@ -14,8 +14,8 @@ COLS_NOSUP = ["alcohol_12m", "al07", "tabaco_12m", "ta06", "tranq", "riesgo_cig"
 NS_SIN = dict(alcohol_12m=0, tabaco_12m=0, tranq=0, riesgo_cig=4, riesgo_alc=4, riesgo_tr=4)
 NS_ALC = dict(alcohol_12m=1, al07=1, tabaco_12m=0, tranq=0, riesgo_cig=4, riesgo_alc=4, riesgo_tr=4)
 NS_FUMA_DIARIO = dict(alcohol_12m=0, tabaco_12m=1, ta06=5, tranq=0, riesgo_cig=4, riesgo_alc=4, riesgo_tr=4)
-NS_FUMA_POCO = dict(alcohol_12m=0, tabaco_12m=1, ta06=2, tranq=0, riesgo_cig=4, riesgo_alc=4, riesgo_tr=4)
-
+NS_FUMA_AL_ANIO = dict(alcohol_12m=0, tabaco_12m=1, ta06=2, tranq=0, riesgo_cig=4, riesgo_alc=4, riesgo_tr=4)
+NS_FUMA_POCO = dict(alcohol_12m=0, tabaco_12m=1, ta06=3, tranq=0, riesgo_cig=4, riesgo_alc=4, riesgo_tr=4)
 
 def csv_de(filas, columnas, sep=";", codificacion="utf-8"):
     df = pd.DataFrame(filas, columns=columnas)
@@ -72,19 +72,21 @@ def test_errores_del_archivo():
 
 
 def test_regla_de_fumadores_en_masivo_y_en_individual():
-    filas = [NS_SIN, NS_ALC, NS_FUMA_DIARIO, NS_FUMA_POCO]
+    filas = [NS_SIN, NS_ALC, NS_FUMA_DIARIO, NS_FUMA_POCO, NS_FUMA_AL_ANIO]
     r = subir("no_supervisado", csv_de(filas, COLS_NOSUP)).json()
     perfiles = [f["resultado"] for f in r["filas"]]
     assert perfiles[0] == "Sin consumo de alcohol ni tabaco"
     assert perfiles[2] == perfiles[3] == "Consumo frecuente de tabaco"
-    assert [f["ajustado"] for f in r["filas"]] == [False, False, True, True] and r["resumen"]["reasignadas"] == 2
-    assert sum(p["cantidad"] for p in r["resumen"]["perfiles"]) == 4
+    assert perfiles[4] == "Sin consumo de alcohol ni tabaco"        # fumó algunas veces al año: no se reasigna
+    assert [f["ajustado"] for f in r["filas"]] == [False, False, True, True, False] and r["resumen"]["reasignadas"] == 2
+    assert sum(p["cantidad"] for p in r["resumen"]["perfiles"]) == 5
     for fila, perfil in zip(filas, perfiles):                      # mismo resultado que el cuestionario individual
         assert c.post("/api/no-supervisado/asignar", json={"respuestas": fila}).json()["titulo"] == perfil
     ind = c.post("/api/no-supervisado/asignar", json={"respuestas": NS_FUMA_POCO}).json()
     assert ind["nota"] and "frecuencia menor" in ind["nota"]
     assert c.post("/api/no-supervisado/asignar", json={"respuestas": NS_FUMA_DIARIO}).json()["nota"] is None
-
+    ind = c.post("/api/no-supervisado/asignar", json={"respuestas": NS_FUMA_AL_ANIO}).json()
+    assert ind["titulo"] == "Sin consumo de alcohol ni tabaco" and "pocas veces" in ind["nota"]
 
 def test_graficos_y_grilla():
     for analisis, filas, cols in (("supervisado", [SIN_CONSUMO, CON_CONSUMO], COLS_SUP), ("no_supervisado", [NS_SIN, NS_ALC], COLS_NOSUP)):
