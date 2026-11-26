@@ -56,7 +56,7 @@ router = APIRouter(prefix="/api/no-supervisado", tags=["No supervisado (K-Modes)
 # FRECUENCIA_MINIMA a 5.
 NOMBRE_SIN_CONSUMO = "Sin consumo de alcohol ni tabaco"
 NOMBRE_TABACO = "Fumadores diarios de tabaco"
-FRECUENCIA_MINIMA = 1
+FRECUENCIA_MINIMA = 3
 _ID = {nombre: g for g, nombre in MODELO["nombres"].items()}
 _PERFILES_ALCOHOL = {"Alcohol sin consumo excesivo", "Alcohol con episodios ocasionales"}   # sus textos dicen "no fuman"
 
@@ -75,6 +75,9 @@ def nota_perfil(nombre: str, ta06: int, reasignado: bool):
     if reasignado and ta06 < 5:
         return ("Este perfil reúne sobre todo a personas que fuman a diario; vos indicaste una frecuencia menor, "
                 "pero el tabaco es lo que más se destaca en tus respuestas.")
+    if nombre == NOMBRE_SIN_CONSUMO and ta06 >= 1:
+        return ("Aclaración: indicaste que fumaste tabaco pocas veces en el último año. Este perfil reúne sobre todo a "
+                "personas que no consumen alcohol ni tabaco.")
     if nombre in _PERFILES_ALCOHOL and ta06 >= 1:
         return ("Aclaración: indicaste que fumaste tabaco en el último año. Este perfil se define sobre todo por tus "
                 "hábitos con el alcohol.")
