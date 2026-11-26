@@ -49,6 +49,42 @@ PERFILES = {
 
 router = APIRouter(prefix="/api/no-supervisado", tags=["No supervisado (K-Modes)"])
 
+# --- Regla de corrección (el modelo no se modifica) ---------------------------------------------------------
+# Quien fumó tabaco en el último año y no toma alcohol queda, por distancia, en el perfil "Sin consumo de alcohol
+# ni tabaco" (en la ENCoPraC le ocurre a las 537 personas con ese patrón). Como el perfil dice lo contrario de lo
+# que la persona respondió, se la pasa al perfil de tabaco. Para limitarla solo a quienes fuman a diario, cambiar
+# FRECUENCIA_MINIMA a 5.
+NOMBRE_SIN_CONSUMO = "Sin consumo de alcohol ni tabaco"
+NOMBRE_TABACO = "Fumadores diarios de tabaco"
+FRECUENCIA_MINIMA = 1
+_ID = {nombre: g for g, nombre in MODELO["nombres"].items()}
+_PERFILES_ALCOHOL = {"Alcohol sin consumo excesivo", "Alcohol con episodios ocasionales"}   # sus textos dicen "no fuman"
+
+
+def asignar_grupos(filas: np.ndarray):
+    """filas: matriz entera con las columnas del modelo. Devuelve (grupos, reasignados) aplicando la regla."""
+    columnas = MODELO["columnas"]
+    grupos = MODELO["modelo"].predict(filas).astype(int)
+    fuma = filas[:, columnas.index("TA_06")] >= FRECUENCIA_MINIMA
+    reasignados = (grupos == _ID[NOMBRE_SIN_CONSUMO]) & fuma
+    return np.where(reasignados, _ID[NOMBRE_TABACO], grupos), reasignados
+
+
+def nota_perfil(nombre: str, ta06: int, reasignado: bool):
+    """Aclaración para quien fuma pero cae en un perfil cuyo texto no lo refleja del todo."""
+    if reasignado and ta06 < 5:
+        return ("Este perfil reúne sobre todo a personas que fuman a diario; vos indicaste una frecuencia menor, "
+                "pero el tabaco es lo que más se destaca en tus respuestas.")
+    if nombre in _PERFILES_ALCOHOL and ta06 >= 1:
+        return ("Aclaración: indicaste que fumaste tabaco en el último año. Este perfil se define sobre todo por tus "
+                "hábitos con el alcohol.")
+    return None
+
+
+def categorias_no_vistas(variables: dict):
+    # K-Modes no avisa si recibe una categoría que no vio al entrenar: se valida antes de predecir
+    return [f"{c}={variables[c]}" for c in MODELO["columnas"] if variables[c] not in MODELO["categorias"][c]]
+
 
 @router.post("/asignar")
 def asignar(entrada: Entrada):
@@ -57,14 +93,13 @@ def asignar(entrada: Entrada):
     except RespuestasInvalidas as e:
         raise HTTPException(422, detail={"mensaje": "Respuestas inválidas", "errores": e.errores})
 
-    columnas = MODELO["columnas"]
-    # K-Modes no avisa si recibe una categoría que no vio al entrenar: se valida acá
-    no_vistas = [f"{c}={variables[c]}" for c in columnas if variables[c] not in MODELO["categorias"][c]]
+    no_vistas = categorias_no_vistas(variables)
     if no_vistas:
         raise HTTPException(422, detail={"mensaje": "Categorías no vistas en el entrenamiento", "errores": no_vistas})
 
-    fila = np.array([[variables[c] for c in columnas]], dtype=int)
-    grupo = int(MODELO["modelo"].predict(fila)[0])
+    fila = np.array([[variables[c] for c in MODELO["columnas"]]], dtype=int)
+    grupos, reasignados = asignar_grupos(fila)
+    grupo = int(grupos[0])
     nombre = MODELO["nombres"][grupo]
     perfil = PERFILES.get(nombre, {"titulo": nombre, "descripcion": "", "consejos": []})
     return {
@@ -72,6 +107,7 @@ def asignar(entrada: Entrada):
         "nombre": nombre,
         "titulo": perfil["titulo"],
         "descripcion": perfil["descripcion"],
+        "nota": nota_perfil(nombre, variables["TA_06"], bool(reasignados[0])),
         "consejos": perfil["consejos"],
         "grupos": [{"grupo": g, "nombre": n, "titulo": PERFILES.get(n, {}).get("titulo", n)}
                    for g, n in sorted(MODELO["nombres"].items())],

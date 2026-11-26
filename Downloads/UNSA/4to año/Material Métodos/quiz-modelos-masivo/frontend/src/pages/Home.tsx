@@ -9,6 +9,8 @@ const TARJETAS: Tarjeta[] = [
     meta: 'Hasta 12 preguntas · unos 3 minutos', color: 'bg-[#DBF2E5]', ruta: '#/supervisado' },
   { icono: 'heart', etiqueta: 'Tu perfil de consumo', titulo: '¿Cómo es tu relación con el alcohol, el tabaco y los tranquilizantes?',
     meta: 'Hasta 8 preguntas · unos 2 minutos', color: 'bg-[#E8E0FA]', ruta: '#/no-supervisado' },
+  { icono: 'chart', etiqueta: 'Para equipos y organizaciones', titulo: 'Analizá un archivo con las respuestas de muchas personas',
+    meta: 'Archivo CSV · hasta 1.000 personas', color: 'bg-[#FBE9C8]', ruta: '#/archivo' },
 ]
 
 const DATOS = [
@@ -59,9 +61,9 @@ export default function Home() {
         <div className="mx-auto max-w-[1240px] px-5 sm:px-8">
           <div className="mb-9">
             <p className="mb-3 text-xs font-bold uppercase tracking-[.18em] text-[#C67F21]">Elegí una evaluación</p>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Dos formas de mirar tus hábitos</h2>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">Dos formas de mirar tus hábitos, y una para analizar grupos</h2>
           </div>
-          <div className="grid gap-4 md:grid-cols-2">{TARJETAS.map((t) => <QuizCard key={t.ruta} t={t} />)}</div>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">{TARJETAS.map((t) => <QuizCard key={t.ruta} t={t} />)}</div>
 
           <div className="mt-12 grid gap-8 md:grid-cols-2">
             <div>

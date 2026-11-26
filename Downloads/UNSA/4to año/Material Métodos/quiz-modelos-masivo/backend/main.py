@@ -4,7 +4,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from . import no_supervisado, supervisado
+from . import masivo, no_supervisado, supervisado
 from .cuestionarios import CUESTIONARIOS
 
 app = FastAPI(title="Quiz de modelos - MCTD 2026")
@@ -14,6 +14,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allo
 
 app.include_router(supervisado.router)
 app.include_router(no_supervisado.router)
+app.include_router(masivo.router)
 
 
 @app.get("/api/salud")

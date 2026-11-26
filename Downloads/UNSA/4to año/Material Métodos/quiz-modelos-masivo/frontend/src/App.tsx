@@ -4,6 +4,7 @@ import { BandaAyuda } from './components/Ayuda'
 import { Icon } from './icons'
 import AyudaPage from './pages/AyudaPage'
 import Home from './pages/Home'
+import Masivo from './pages/Masivo'
 import Quiz from './pages/Quiz'
 
 // Rutas con hash (#/supervisado): no requieren configuración extra en el servidor
@@ -22,6 +23,7 @@ const NAV = [
   { ruta: '/', texto: 'Inicio' },
   { ruta: '/supervisado', texto: 'Señales de atención' },
   { ruta: '/no-supervisado', texto: 'Tu perfil de consumo' },
+  { ruta: '/archivo', texto: 'Analizar un archivo' },
   { ruta: '/ayuda', texto: 'Dónde pedir ayuda' },
 ]
 
@@ -56,8 +58,9 @@ export default function App() {
       <main>
         {ruta === '/supervisado' && <Quiz key="s" quizId="supervisado" />}
         {ruta === '/no-supervisado' && <Quiz key="n" quizId="no_supervisado" />}
+        {ruta === '/archivo' && <Masivo />}
         {ruta === '/ayuda' && <AyudaPage />}
-        {!['/supervisado', '/no-supervisado', '/ayuda'].includes(ruta) && <Home />}
+        {!['/supervisado', '/no-supervisado', '/archivo', '/ayuda'].includes(ruta) && <Home />}
       </main>
 
       <BandaAyuda />

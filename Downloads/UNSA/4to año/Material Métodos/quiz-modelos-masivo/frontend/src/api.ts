@@ -1,4 +1,4 @@
-import type { Cuestionario, QuizId, Resultado, Respuestas } from './types'
+import type { Cuestionario, QuizId, Resultado, ResultadoMasivo, Respuestas } from './types'
 
 const BASE = import.meta.env.VITE_API_URL ?? ''
 
@@ -33,3 +33,9 @@ export const enviarRespuestas = (id: QuizId, respuestas: Respuestas) =>
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ respuestas }),
   })
+
+export const analizarArchivo = (id: QuizId, archivo: File) => {
+  const datos = new FormData()
+  datos.append('archivo', archivo)
+  return pedir<ResultadoMasivo>(`/api/masivo/${id}`, { method: 'POST', body: datos })
+}

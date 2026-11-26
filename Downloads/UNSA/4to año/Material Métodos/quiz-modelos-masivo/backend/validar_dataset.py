@@ -6,7 +6,7 @@ import pandas as pd
 from fastapi.testclient import TestClient
 from backend.main import app
 from backend.supervisado import MODELO as SUP
-from backend.no_supervisado import MODELO as NOSUP
+from backend.no_supervisado import MODELO as NOSUP, asignar_grupos
 
 c = TestClient(app)
 d = pd.read_csv(sys.argv[1], low_memory=False)
@@ -56,6 +56,6 @@ for _, f in s2.iterrows():
     if resp.status_code != 200: errs += 1; continue
     j = resp.json(); dist[j["titulo"]] = dist.get(j["titulo"], 0) + 1
     fila = pd.DataFrame([j["variables"]])[cols].astype(int)
-    if int(NOSUP["modelo"].predict(fila.values)[0]) != j["grupo"]: difs += 1
+    if int(asignar_grupos(fila.to_numpy())[0][0]) != j["grupo"]: difs += 1
 print(f"  errores HTTP: {errs} | asignaciones distintas al cálculo directo: {difs}")
 for k, n in sorted(dist.items(), key=lambda x: -x[1]): print(f"  {n/sum(dist.values()):.0%}  {k}")

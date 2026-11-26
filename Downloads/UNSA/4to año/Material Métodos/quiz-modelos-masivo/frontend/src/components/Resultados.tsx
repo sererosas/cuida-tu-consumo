@@ -80,6 +80,7 @@ export function ContenidoNoSupervisado({ r }: { r: ResultadoNoSupervisado }) {
       <p className="mb-3 text-xs font-bold uppercase tracking-[.17em] text-[#A8C5BA]">Tus respuestas se parecen al perfil</p>
       <h2 className="mb-4 text-3xl font-semibold leading-snug text-[#F6C878] sm:text-4xl">{r.titulo}</h2>
       <p className="mb-5 max-w-[520px] text-[#D5E1DC]">{r.descripcion}</p>
+      {r.nota && <p className="mb-5 max-w-[520px] rounded-2xl border border-[#E8A33D]/50 p-4 text-sm text-[#F6C878]">{r.nota}</p>}
       <Lista items={r.consejos} />
       <AyudaRapida />
       <p className="max-w-[520px] rounded-2xl bg-white/10 p-4 text-sm text-[#D5E1DC]">{r.aviso}</p>
