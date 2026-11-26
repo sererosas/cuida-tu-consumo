@@ -62,8 +62,9 @@ function Resumen({ r }: { r: ResultadoMasivo }) {
       </div>
       {res.reasignadas > 0 && (
         <p className="mt-4 max-w-[860px] rounded-2xl border border-[#E8A33D]/60 bg-[#FFF7E6] p-4 text-sm leading-relaxed text-[#15231F]">
-          Se corrigió el perfil de {res.reasignadas} {res.reasignadas === 1 ? 'persona' : 'personas'} que fuman tabaco: sin la corrección habrían
-          figurado como "Sin consumo de alcohol ni tabaco". Aparecen con un asterisco (*) en la tabla.
+          Aclaración sobre el perfil de {res.reasignadas} {res.reasignadas === 1 ? 'persona' : 'personas'} que consumen tabaco pero no alcohol: Se incluye en el perfil "Consumo frecuente de tabaco"
+          a quienes declararon como frecuencia de consumo de tabaco algunas veces por semana/mes.
+          Aparecen con un asterisco (*) en la tabla.
         </p>
       )}
     </>
