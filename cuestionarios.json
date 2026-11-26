@@ -1,0 +1,490 @@
+{
+  "supervisado": {
+    "id": "supervisado",
+    "titulo": "Quiz supervisado: ¿perfil de consumo de marihuana?",
+    "objetivo": "P1A_MA_UNT",
+    "modelo": "XGBoost",
+    "variables_modelo": [
+      "PR_05A",
+      "PR_03A",
+      "EDAD_SEL",
+      "PR_06_6B",
+      "AL_07",
+      "TA_06",
+      "AL06_TRAGOS_TOTAL",
+      "TA_03_no_aplica",
+      "PR_03B",
+      "SA_07__3"
+    ],
+    "preguntas": [
+      {
+        "id": "edad",
+        "variable": "EDAD_SEL",
+        "tipo": "numero",
+        "texto": "¿Cuántos años tenés?",
+        "min": 16,
+        "max": 75,
+        "paso": 1
+      },
+      {
+        "id": "ofrec_ma",
+        "variable": "PR_05A",
+        "tipo": "opciones",
+        "texto": "¿Cuándo fue la última vez que te ofrecieron marihuana?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Últimos 30 días"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Hace más de 1 mes y menos de 1 año"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "Hace más de 1 año"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "Nunca"
+          }
+        ]
+      },
+      {
+        "id": "facil_ma",
+        "variable": "PR_03A",
+        "tipo": "opciones",
+        "texto": "Si quisieras conseguir marihuana, ¿qué tan fácil o difícil te resultaría?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Fácil"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Difícil"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "No podría conseguir"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "No sabe si es fácil o difícil"
+          }
+        ]
+      },
+      {
+        "id": "facil_co",
+        "variable": "PR_03B",
+        "tipo": "opciones",
+        "texto": "Si quisieras conseguir cocaína, ¿qué tan fácil o difícil te resultaría?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Fácil"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Difícil"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "No podría conseguir"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "No sabe si es fácil o difícil"
+          }
+        ]
+      },
+      {
+        "id": "riesgo_ma",
+        "variable": "PR_06_6B",
+        "tipo": "opciones",
+        "texto": "¿Qué riesgo creés que corre una persona que fuma marihuana frecuentemente?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Ningún riesgo"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Riesgo leve"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "Riesgo moderado"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "Gran riesgo"
+          }
+        ]
+      },
+      {
+        "id": "arte",
+        "variable": "SA_07__3",
+        "tipo": "opciones",
+        "texto": "¿Realizás alguna actividad artística (música, pintura, teatro, danza, etc.)?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Sí"
+          },
+          {
+            "valor": 0,
+            "etiqueta": "No"
+          }
+        ]
+      },
+      {
+        "id": "alcohol_12m",
+        "variable": null,
+        "tipo": "opciones",
+        "texto": "En los últimos 12 meses, ¿tomaste alguna bebida alcohólica?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Sí"
+          },
+          {
+            "valor": 0,
+            "etiqueta": "No"
+          }
+        ],
+        "efecto_si_no": {
+          "AL_07": -2,
+          "AL06_TRAGOS_TOTAL": 0
+        },
+        "saltar_si_no": [
+          "al07",
+          "tragos"
+        ]
+      },
+      {
+        "id": "al07",
+        "variable": "AL_07",
+        "tipo": "opciones",
+        "texto": "¿Con qué frecuencia tomaste 5 o más tragos en un solo día?",
+        "opciones": [
+          {
+            "valor": 0,
+            "etiqueta": "Nunca"
+          },
+          {
+            "valor": 1,
+            "etiqueta": "Menos de 1 vez al mes"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Mensualmente"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "Semanalmente"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "A diario"
+          }
+        ],
+        "depende_de": "alcohol_12m"
+      },
+      {
+        "id": "tragos",
+        "variable": "AL06_TRAGOS_TOTAL",
+        "tipo": "numero",
+        "texto": "En un día en que tomás alcohol, ¿cuántos tragos tomás habitualmente?",
+        "min": 1,
+        "max": 20,
+        "paso": 1,
+        "depende_de": "alcohol_12m"
+      },
+      {
+        "id": "tabaco_vida",
+        "variable": "TA_03_no_aplica",
+        "tipo": "opciones",
+        "texto": "¿Fumaste tabaco (cigarrillos) alguna vez en tu vida?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Sí"
+          },
+          {
+            "valor": 0,
+            "etiqueta": "No"
+          }
+        ],
+        "derivada": {
+          "si": 0,
+          "no": 1
+        },
+        "efecto_si_no": {
+          "TA_06": -2
+        },
+        "saltar_si_no": [
+          "tabaco_12m",
+          "ta06"
+        ]
+      },
+      {
+        "id": "tabaco_12m",
+        "variable": null,
+        "tipo": "opciones",
+        "texto": "En los últimos 12 meses, ¿fumaste tabaco?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Sí"
+          },
+          {
+            "valor": 0,
+            "etiqueta": "No"
+          }
+        ],
+        "efecto_si_no": {
+          "TA_06": -2
+        },
+        "saltar_si_no": [
+          "ta06"
+        ],
+        "depende_de": "tabaco_vida"
+      },
+      {
+        "id": "ta06",
+        "variable": "TA_06",
+        "tipo": "opciones",
+        "texto": "¿Con qué frecuencia fumaste tabaco en los últimos 12 meses?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Una sola vez"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Algunas veces al año"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "Algunas veces al mes"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "Algunas veces por semana"
+          },
+          {
+            "valor": 5,
+            "etiqueta": "Diariamente"
+          }
+        ],
+        "depende_de": "tabaco_12m"
+      }
+    ]
+  },
+  "no_supervisado": {
+    "id": "no_supervisado",
+    "titulo": "Quiz no supervisado: ¿a qué grupo pertenecés?",
+    "modelo": "K-Modes (K = 5)",
+    "variables_modelo": [
+      "AL_07",
+      "TA_06",
+      "P1A_TR",
+      "PR_06_1",
+      "PR_06_2",
+      "PR_06_3B"
+    ],
+    "preguntas": [
+      {
+        "id": "alcohol_12m",
+        "variable": null,
+        "tipo": "opciones",
+        "texto": "En los últimos 12 meses, ¿tomaste alguna bebida alcohólica?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Sí"
+          },
+          {
+            "valor": 0,
+            "etiqueta": "No"
+          }
+        ],
+        "efecto_si_no": {
+          "AL_07": -2
+        },
+        "saltar_si_no": [
+          "al07"
+        ]
+      },
+      {
+        "id": "al07",
+        "variable": "AL_07",
+        "tipo": "opciones",
+        "texto": "¿Con qué frecuencia tomaste 5 o más tragos en un solo día?",
+        "opciones": [
+          {
+            "valor": 0,
+            "etiqueta": "Nunca"
+          },
+          {
+            "valor": 1,
+            "etiqueta": "Menos de 1 vez al mes"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Mensualmente"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "Semanalmente"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "A diario"
+          }
+        ],
+        "depende_de": "alcohol_12m"
+      },
+      {
+        "id": "tabaco_12m",
+        "variable": null,
+        "tipo": "opciones",
+        "texto": "En los últimos 12 meses, ¿fumaste tabaco?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Sí"
+          },
+          {
+            "valor": 0,
+            "etiqueta": "No"
+          }
+        ],
+        "efecto_si_no": {
+          "TA_06": -2
+        },
+        "saltar_si_no": [
+          "ta06"
+        ]
+      },
+      {
+        "id": "ta06",
+        "variable": "TA_06",
+        "tipo": "opciones",
+        "texto": "¿Con qué frecuencia fumaste tabaco en los últimos 12 meses?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Una sola vez"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Algunas veces al año"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "Algunas veces al mes"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "Algunas veces por semana"
+          },
+          {
+            "valor": 5,
+            "etiqueta": "Diariamente"
+          }
+        ],
+        "depende_de": "tabaco_12m"
+      },
+      {
+        "id": "tranq",
+        "variable": "P1A_TR",
+        "tipo": "opciones",
+        "texto": "En los últimos 12 meses, ¿consumiste tranquilizantes?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Sí"
+          },
+          {
+            "valor": 0,
+            "etiqueta": "No"
+          }
+        ]
+      },
+      {
+        "id": "riesgo_cig",
+        "variable": "PR_06_1",
+        "tipo": "opciones",
+        "texto": "¿Qué riesgo creés que corre una persona que fuma cigarrillos frecuentemente?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Ningún riesgo"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Riesgo leve"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "Riesgo moderado"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "Gran riesgo"
+          }
+        ]
+      },
+      {
+        "id": "riesgo_alc",
+        "variable": "PR_06_2",
+        "tipo": "opciones",
+        "texto": "¿Qué riesgo creés que corre una persona que toma bebidas alcohólicas frecuentemente?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Ningún riesgo"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Riesgo leve"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "Riesgo moderado"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "Gran riesgo"
+          }
+        ]
+      },
+      {
+        "id": "riesgo_tr",
+        "variable": "PR_06_3B",
+        "tipo": "opciones",
+        "texto": "¿Qué riesgo creés que corre una persona que toma tranquilizantes sin prescripción médica frecuentemente?",
+        "opciones": [
+          {
+            "valor": 1,
+            "etiqueta": "Ningún riesgo"
+          },
+          {
+            "valor": 2,
+            "etiqueta": "Riesgo leve"
+          },
+          {
+            "valor": 3,
+            "etiqueta": "Riesgo moderado"
+          },
+          {
+            "valor": 4,
+            "etiqueta": "Gran riesgo"
+          }
+        ]
+      }
+    ]
+  }
+}
